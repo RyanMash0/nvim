@@ -17,8 +17,14 @@ function (args)
 		path = vim.fs.joinpath(dir, args.args .. '.vim')
 	end
 
-	vim.cmd('mksession! ' .. path)
-	vim.cmd('restart source ' .. path)
+	vim.schedule(function() vim.cmd('mksession! ' .. path) end)
+	vim.defer_fn(function()
+		vim.cmd('restart source ' .. path)
+	end, 100)
+	vim.defer_fn(function()
+		local key = vim.api.nvim_replace_termcodes('<CR>', true, false, true)
+		vim.api.nvim_feedkeys(key, 'n', false)
+	end, 100)
 end,
 { nargs = '?' })
 
@@ -31,7 +37,7 @@ function (args)
 		path = vim.fs.joinpath(dir, args.args .. '.vim')
 	end
 
-	vim.cmd('mksession! ' .. path)
+	vim.schedule(function() vim.cmd('mksession! ' .. path) end)
 end,
 { nargs = '?' })
 
@@ -44,6 +50,8 @@ function (args)
 		path = vim.fs.joinpath(dir, args.args .. '.vim')
 	end
 
-	vim.cmd('source ' .. path)
+	vim.schedule(function() vim.cmd('source ' .. path) end)
 end,
 { nargs = '?' })
+
+-- Add autocomplete for session names
